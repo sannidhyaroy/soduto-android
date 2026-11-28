@@ -931,7 +931,11 @@ patches:
         (1024 samples) per AudioRecord.read() and drains every ready encoded frame each
         iteration so the encoder's queues never fill (a full pipeline delayed all audio
         behind video), returns the input buffer on a failed read, and always releases
-        output buffers
+        output buffers; when the camera is taken mid-stream (e.g. Samsung Face Unlock,
+        whose own camera takes the whole camera resource budget), drops the dead camera
+        and reopens it on any camera's availability change or an access-priority change,
+        retrying every second, then forces a keyframe; a disconnect while opening counts
+        as an open failure; reopening and camera switches share a mutex
 
     - file: src/main/java/org/kde/kdeconnect/plugins/webcam/WebcamFrameSender.kt
       intent: >-
