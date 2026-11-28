@@ -6,7 +6,10 @@
 
 package org.kde.kdeconnect.plugins.webcam
 
+import android.net.Network
+import android.util.Log
 import java.io.Closeable
+import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
@@ -27,12 +30,28 @@ import java.nio.ByteOrder
  *   [12..15] uint32  fragment_byte_offset
  *   [16]     uint8   flags (see FLAG_* constants)
  *   [17]     uint8   stream_type (0=primary video, 1=desk video, 2=audio)
+ *
+ * The socket is bound to [network] when one is given, so the stream can't follow Android's
+ * default network onto mobile data. A failed send drops that datagram, like any UDP loss.
  */
-class WebcamFrameSender(address: InetAddress, private val port: Int) : Closeable {
+class WebcamFrameSender(address: InetAddress, private val port: Int, network: Network?) : Closeable {
 
     private val socket = DatagramSocket()
     private val remoteAddress: InetAddress = address
     private var sequenceNumber: Int = 0
+
+    // Log the first failure of a run of failed sends, not every datagram.
+    @Volatile private var sendFailing = false
+
+    init {
+        if (network != null) {
+            try {
+                network.bindSocket(socket)
+            } catch (e: IOException) {
+                Log.w(TAG, "Couldn't bind the UDP socket to $network; using the default network", e)
+            }
+        }
+    }
 
     fun sendVideoFrame(data: ByteArray, ptsMs: Long, isKeyframe: Boolean) {
         val flags = if (isKeyframe) FLAG_KEYFRAME else 0
@@ -81,10 +100,18 @@ class WebcamFrameSender(address: InetAddress, private val port: Int) : Closeable
         buf.put(streamType.toByte())
         buf.put(data, dataOffset, dataLength)
         val dgPacket = DatagramPacket(packet, packet.size, remoteAddress, port)
-        socket.send(dgPacket)
+        try {
+            socket.send(dgPacket)
+            sendFailing = false
+        } catch (e: IOException) {
+            if (!sendFailing) Log.w(TAG, "UDP send failed; dropping datagrams until it recovers", e)
+            sendFailing = true
+        }
     }
 
     companion object {
+        private const val TAG = "WebcamFrameSender"
+
         const val MAX_PAYLOAD = 1400
         private const val HEADER_SIZE = 18
 

@@ -42,6 +42,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.kde.kdeconnect.helpers.NotificationHelper
+import org.kde.kdeconnect.helpers.SodutoNetworkBinding
 import org.kde.kdeconnect_tp.R
 import java.net.InetAddress
 
@@ -200,11 +201,14 @@ class WebcamStreamingService : Service() {
     ) {
         stopRequested = false
         try {
-            val targetAddress = addresses.firstNotNullOfOrNull { addr ->
+            val candidates = addresses.mapNotNull { addr ->
                 try { InetAddress.getByName(addr) } catch (_: Exception) { null }
-            } ?: run { reportError("Could not resolve any provided address"); return }
+            }
+            val target = SodutoNetworkBinding.selectTarget(this, candidates)
+                ?: run { reportError("Could not resolve any provided address"); return }
+            Log.i(TAG, "Streaming to ${target.address.hostAddress} via ${target.network ?: "default network"}")
 
-            val frameSender = WebcamFrameSender(targetAddress, port)
+            val frameSender = WebcamFrameSender(target.address, port, target.network)
             sender = frameSender
             streamStartTimeMs = System.currentTimeMillis()
 
