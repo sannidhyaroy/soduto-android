@@ -787,6 +787,19 @@ patches:
         throttling the per-thread DB queries inside getConversations(). Without this,
         heavy SMS users experience minutes-long stalls until the phone screen is woken.
 
+    - file: src/main/java/org/kde/kdeconnect/helpers/SodutoNetworkBinding.kt
+      intent: >-
+        Chooses the peer address and the Network to bind a new outgoing socket to, so
+        LAN traffic doesn't follow Android's default network onto mobile data (e.g.
+        Samsung's "Switch to mobile data"). Probes each network's route to the address
+        with a bound, connected UDP socket and picks the one that reaches it directly;
+        leaves the socket unbound for hotspot clients and when a VPN should route it;
+        otherwise falls back to the Wi-Fi/Ethernet network that has internet (newer
+        Android lists the phone's own hotspot as a Wi-Fi network too). Deliberately avoids
+        LinkProperties/RouteInfo/LinkAddress: android-smsmms bundles copies of those
+        framework classes, and referencing them makes R8 produce a release-only crash.
+        Used by WebcamStreamingService; generic so LAN backend paths can reuse it.
+
     - file: src/main/res/layout/bottom_sheet_notification_icon_settings.xml
       intent: Bottom sheet layout for configuring notification icon hierarchy levels and rendering style
 
@@ -912,12 +925,17 @@ patches:
         in onStartCommand(), catch the SecurityException Android 14+ throws when a
         camera/microphone foreground service is started while backgrounded, report the
         failure to the desktop via stream_status (webcam_error_open_app string) instead
-        of letting the uncaught exception crash the app and drop the device connection
+        of letting the uncaught exception crash the app and drop the device connection;
+        picks the desktop address and network via SodutoNetworkBinding.selectTarget()
+        and logs the choice when a stream starts
 
     - file: src/main/java/org/kde/kdeconnect/plugins/webcam/WebcamFrameSender.kt
       intent: >-
         UDP socket wrapper with 18-byte frame header and fragmentation;
-        handles video and audio frame delivery with sequence numbers and timestamps
+        handles video and audio frame delivery with sequence numbers and timestamps;
+        binds its socket to the Network chosen by SodutoNetworkBinding (keeps the
+        default network if binding fails) and drops a datagram on a failed send
+        instead of throwing, logging once per run of failures
 
     - file: src/main/java/org/kde/kdeconnect/plugins/webcam/WebcamStreamStatus.kt
       intent: >-
