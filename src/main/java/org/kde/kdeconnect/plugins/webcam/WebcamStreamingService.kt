@@ -108,7 +108,12 @@ class WebcamStreamingService : Service() {
 
     /** Non-null while waiting for a camera that was taken mid-stream. See [onCameraLost]. */
     @Volatile private var availabilityCallback: CameraManager.AvailabilityCallback? = null
-    @Volatile private var reopening = false
+
+    // Reopen state, guarded by reopenLock: at most one attempt runs and at most one retry is
+    // pending, however many availability or priority callbacks arrive.
+    private val reopenLock = Any()
+    private var reopening = false
+    private var reopenRetry: Job? = null
 
     /** Serialises reopening a lost camera with mid-stream camera switches. */
     private val cameraMutex = Mutex()
@@ -770,11 +775,18 @@ class WebcamStreamingService : Service() {
      * Reopens the active camera after a loss and forces a keyframe so the desktop's decoder
      * recovers at once. On failure (e.g. the other client still holds the camera budget),
      * retries after [REOPEN_RETRY_MS], as no availability callback may follow.
+     *
+     * A callback can start an attempt at any time, since it means something changed; the
+     * attempt then replaces any pending retry, so retries never multiply.
      */
     @SuppressLint("MissingPermission")
     private fun reopenCamera() {
-        if (reopening || availabilityCallback == null) return
-        reopening = true
+        synchronized(reopenLock) {
+            if (reopening || availabilityCallback == null) return
+            reopening = true
+            reopenRetry?.cancel()
+            reopenRetry = null
+        }
         serviceScope.launch {
             var failed = false
             try {
@@ -795,16 +807,25 @@ class WebcamStreamingService : Service() {
                 closeCamera()
                 failed = true
             } finally {
-                reopening = false
-            }
-            if (failed) {
-                delay(REOPEN_RETRY_MS)
-                reopenCamera()
+                synchronized(reopenLock) {
+                    reopening = false
+                    if (failed && availabilityCallback != null && reopenRetry == null) {
+                        reopenRetry = serviceScope.launch {
+                            delay(REOPEN_RETRY_MS)
+                            synchronized(reopenLock) { reopenRetry = null }
+                            reopenCamera()
+                        }
+                    }
+                }
             }
         }
     }
 
     private fun stopWatchingCameraAvailability() {
+        synchronized(reopenLock) {
+            reopenRetry?.cancel()
+            reopenRetry = null
+        }
         val callback = availabilityCallback ?: return
         availabilityCallback = null
         try { getSystemService<CameraManager>()?.unregisterAvailabilityCallback(callback) } catch (_: Exception) {}
