@@ -744,7 +744,9 @@ class WebcamStreamingService : Service() {
 
         record.startRecording()
 
-        val inputBuffer = ByteArray(4096)
+        // One AAC-LC frame's worth of 16-bit mono PCM per read, so each queued input yields
+        // one encoded frame.
+        val inputBuffer = ByteArray(AAC_FRAME_SAMPLES * 2)
         val bufferInfo  = MediaCodec.BufferInfo()
         var inputDone   = false
 
@@ -754,32 +756,35 @@ class WebcamStreamingService : Service() {
                     val inputIdx = aacEncoder.dequeueInputBuffer(DEQUEUE_TIMEOUT_US)
                     if (inputIdx >= 0) {
                         val read = record.read(inputBuffer, 0, inputBuffer.size)
+                        val ptsUs = (System.currentTimeMillis() - streamStartTimeMs) * 1000
                         if (read > 0) {
                             val buf = aacEncoder.getInputBuffer(inputIdx)!!
                             buf.clear()
                             buf.put(inputBuffer, 0, read)
-                            val ptsUs = (System.currentTimeMillis() - streamStartTimeMs) * 1000
                             aacEncoder.queueInputBuffer(inputIdx, 0, read, ptsUs, 0)
-                        } else if (read == AudioRecord.ERROR_INVALID_OPERATION) {
-                            inputDone = true
+                        } else {
+                            // Hand the buffer back empty so the encoder doesn't run out of inputs.
+                            aacEncoder.queueInputBuffer(inputIdx, 0, 0, ptsUs, 0)
+                            if (read == AudioRecord.ERROR_INVALID_OPERATION) inputDone = true
                         }
                     }
                 }
 
-                val outputIdx = aacEncoder.dequeueOutputBuffer(bufferInfo, DEQUEUE_TIMEOUT_US)
-                if (outputIdx >= 0) {
-                    if (bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) {
-                        aacEncoder.releaseOutputBuffer(outputIdx, false)
-                        continue
+                // Send every encoded frame that's ready. Taking only one per read let the
+                // encoder's queues fill up, which delayed all audio by a full codec pipeline.
+                while (true) {
+                    val outputIdx = aacEncoder.dequeueOutputBuffer(bufferInfo, 0)
+                    if (outputIdx == MediaCodec.INFO_TRY_AGAIN_LATER) break
+                    if (outputIdx < 0) continue // output format or buffers changed
+                    val isConfig = bufferInfo.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
+                    val buf = if (isConfig || bufferInfo.size == 0) null else aacEncoder.getOutputBuffer(outputIdx)
+                    val data = buf?.let {
+                        it.position(bufferInfo.offset)
+                        it.limit(bufferInfo.offset + bufferInfo.size)
+                        ByteArray(bufferInfo.size).also { bytes -> it.get(bytes) }
                     }
-                    val buf = aacEncoder.getOutputBuffer(outputIdx) ?: continue
-                    buf.position(bufferInfo.offset)
-                    buf.limit(bufferInfo.offset + bufferInfo.size)
-                    val data = ByteArray(bufferInfo.size)
-                    buf.get(data)
                     aacEncoder.releaseOutputBuffer(outputIdx, false)
-                    val ptsMs = bufferInfo.presentationTimeUs / 1000
-                    frameSender.sendAudioFrame(data, ptsMs)
+                    if (data != null) frameSender.sendAudioFrame(data, bufferInfo.presentationTimeUs / 1000)
                 }
             } catch (e: IllegalStateException) {
                 Log.d(TAG, "Audio encode loop: codec stopped (${e.message})")
@@ -885,6 +890,8 @@ class WebcamStreamingService : Service() {
         private const val MIME_AAC  = "audio/mp4a-latm"
 
         private const val DEQUEUE_TIMEOUT_US = 10_000L
+        /** Samples per AAC-LC frame. */
+        private const val AAC_FRAME_SAMPLES = 1024
 
         /**
          * Tracks which device ID currently owns the streaming session.
