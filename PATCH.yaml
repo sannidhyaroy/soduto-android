@@ -927,7 +927,11 @@ patches:
         failure to the desktop via stream_status (webcam_error_open_app string) instead
         of letting the uncaught exception crash the app and drop the device connection;
         picks the desktop address and network via SodutoNetworkBinding.selectTarget()
-        and logs the choice when a stream starts
+        and logs the choice when a stream starts; the AAC loop reads one AAC-LC frame
+        (1024 samples) per AudioRecord.read() and drains every ready encoded frame each
+        iteration so the encoder's queues never fill (a full pipeline delayed all audio
+        behind video), returns the input buffer on a failed read, and always releases
+        output buffers
 
     - file: src/main/java/org/kde/kdeconnect/plugins/webcam/WebcamFrameSender.kt
       intent: >-
