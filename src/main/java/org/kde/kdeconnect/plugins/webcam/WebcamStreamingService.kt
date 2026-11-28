@@ -40,7 +40,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.kde.kdeconnect.helpers.NotificationHelper
 import org.kde.kdeconnect.helpers.SodutoNetworkBinding
 import org.kde.kdeconnect_tp.R
@@ -102,6 +105,13 @@ class WebcamStreamingService : Service() {
 
     /** Set by applyCameraControl when an FPS change requires encoder restart. */
     @Volatile private var encoderRestarting = false
+
+    /** Non-null while waiting for a camera that was taken mid-stream. See [onCameraLost]. */
+    @Volatile private var availabilityCallback: CameraManager.AvailabilityCallback? = null
+    @Volatile private var reopening = false
+
+    /** Serialises reopening a lost camera with mid-stream camera switches. */
+    private val cameraMutex = Mutex()
 
     // ── Device orientation listener ───────────────────────────────────────────
 
@@ -385,7 +395,7 @@ class WebcamStreamingService : Service() {
                 val cameraManager = getSystemService<CameraManager>()
                     ?: throw IllegalStateException("No CameraManager")
 
-                if (camera != null && camera != currentCamera) {
+                if (camera != null && camera != currentCamera) cameraMutex.withLock {
                     // Switch logical camera (back ↔ front)
                     closeCamera()
                     val cameraId = resolveCamera(cameraManager, camera)
@@ -409,6 +419,8 @@ class WebcamStreamingService : Service() {
                     }
                     cachedCameras = buildCameraList(cameraManager)
                     openCamera(cameraId, encoderSurface!!)
+                    // The switch also ends any wait for a camera that was taken mid-stream.
+                    stopWatchingCameraAvailability()
 
                 } else {
                     // No camera switch — apply zoom and/or flash in-place
@@ -649,15 +661,27 @@ class WebcamStreamingService : Service() {
             }
 
             override fun onDisconnected(camera: CameraDevice) {
-                Log.w(TAG, "Camera disconnected")
                 camera.close()
-                openLatch.countDown()
+                if (openLatch.count > 0) {
+                    Log.w(TAG, "Camera disconnected while opening")
+                    openError = Exception("Camera disconnected while opening")
+                    openLatch.countDown()
+                } else if (camera === cameraDevice) {
+                    // Typically a higher-priority client (e.g. Face Unlock) took the camera.
+                    Log.w(TAG, "Camera disconnected mid-stream; waiting for it to become available")
+                    onCameraLost()
+                }
             }
 
             override fun onError(camera: CameraDevice, error: Int) {
-                openError = Exception("Camera error: $error")
                 camera.close()
-                openLatch.countDown()
+                if (openLatch.count > 0) {
+                    openError = Exception("Camera error: $error")
+                    openLatch.countDown()
+                } else if (camera === cameraDevice) {
+                    Log.w(TAG, "Camera error $error mid-stream; waiting for it to become available")
+                    onCameraLost()
+                }
             }
         }, Handler(Looper.getMainLooper()))
 
@@ -714,6 +738,76 @@ class WebcamStreamingService : Service() {
         try { cameraDevice?.close() }           catch (_: Exception) {}
         captureSession = null
         cameraDevice   = null
+    }
+
+    // ── Camera loss recovery ──────────────────────────────────────────────────
+
+    /**
+     * Called on the main thread when the open camera is taken away mid-stream. Drops the dead
+     * camera and tries to reopen it until it succeeds or the stream stops; the encoder and UDP
+     * sender keep running, so the stream resumes with a keyframe once [reopenCamera] succeeds.
+     */
+    private fun onCameraLost() {
+        captureSession = null
+        cameraDevice   = null
+        if (stopRequested || availabilityCallback != null) return
+        val cameraManager = getSystemService<CameraManager>() ?: return
+        val callback = object : CameraManager.AvailabilityCallback() {
+            // Any camera, not only ours: cameras share one resource budget, so ours can show as
+            // available while another client still uses all of it. Samsung's Face Unlock opens
+            // its own camera that takes the whole budget, and only *its* availability changes
+            // when it lets go.
+            override fun onCameraAvailable(cameraId: String) = reopenCamera()
+
+            // Fires when a higher-priority client goes away, among other changes.
+            override fun onCameraAccessPrioritiesChanged() = reopenCamera()
+        }
+        availabilityCallback = callback
+        cameraManager.registerAvailabilityCallback(callback, Handler(Looper.getMainLooper()))
+    }
+
+    /**
+     * Reopens the active camera after a loss and forces a keyframe so the desktop's decoder
+     * recovers at once. On failure (e.g. the other client still holds the camera budget),
+     * retries after [REOPEN_RETRY_MS], as no availability callback may follow.
+     */
+    @SuppressLint("MissingPermission")
+    private fun reopenCamera() {
+        if (reopening || availabilityCallback == null) return
+        reopening = true
+        serviceScope.launch {
+            var failed = false
+            try {
+                cameraMutex.withLock {
+                    // A camera switch may have reopened the camera in the meantime.
+                    if (stopRequested || cameraDevice != null) return@withLock
+                    val surface = encoderSurface ?: return@withLock
+                    val cameraManager = getSystemService<CameraManager>() ?: return@withLock
+                    openCamera(resolveCamera(cameraManager, currentCamera), surface)
+                    videoCodec?.setParameters(Bundle().apply {
+                        putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0)
+                    })
+                    stopWatchingCameraAvailability()
+                    Log.i(TAG, "Camera reopened after it was taken")
+                }
+            } catch (e: Exception) {
+                Log.d(TAG, "Camera reopen failed (${e.message}); retrying")
+                closeCamera()
+                failed = true
+            } finally {
+                reopening = false
+            }
+            if (failed) {
+                delay(REOPEN_RETRY_MS)
+                reopenCamera()
+            }
+        }
+    }
+
+    private fun stopWatchingCameraAvailability() {
+        val callback = availabilityCallback ?: return
+        availabilityCallback = null
+        try { getSystemService<CameraManager>()?.unregisterAvailabilityCallback(callback) } catch (_: Exception) {}
     }
 
     // ── Audio encoder ─────────────────────────────────────────────────────────
@@ -804,6 +898,7 @@ class WebcamStreamingService : Service() {
         orientationListener.disable()
         lastSnappedOrientation = -1
 
+        stopWatchingCameraAvailability()
         closeCamera()
         try { videoCodec?.stop(); videoCodec?.release() }   catch (_: Exception) {}
         try { encoderSurface?.release() }                   catch (_: Exception) {}
@@ -892,6 +987,8 @@ class WebcamStreamingService : Service() {
         private const val DEQUEUE_TIMEOUT_US = 10_000L
         /** Samples per AAC-LC frame. */
         private const val AAC_FRAME_SAMPLES = 1024
+        /** Delay between attempts to reopen a camera that was taken mid-stream. */
+        private const val REOPEN_RETRY_MS = 1_000L
 
         /**
          * Tracks which device ID currently owns the streaming session.
