@@ -934,8 +934,10 @@ patches:
         output buffers; when the camera is taken mid-stream (e.g. Samsung Face Unlock,
         whose own camera takes the whole camera resource budget), drops the dead camera
         and reopens it on any camera's availability change or an access-priority change,
-        retrying every second, then forces a keyframe; a disconnect while opening counts
-        as an open failure; reopening and camera switches share a mutex
+        retrying every second, then forces a keyframe; one attempt runs at a time and at
+        most one retry is pending (a callback-started attempt replaces it), so retries
+        never multiply; a disconnect while opening counts as an open failure; reopening
+        and camera switches share a mutex
 
     - file: src/main/java/org/kde/kdeconnect/plugins/webcam/WebcamFrameSender.kt
       intent: >-
