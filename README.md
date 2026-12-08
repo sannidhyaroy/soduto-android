@@ -1,22 +1,23 @@
 <div align="center">
-  <img src="AssetIcon.png" alt="Soduto (Android) Logo" width="200"/>
-  <h1 style="font-weight: 700; font-size: 4em; margin: 0; padding-top: 0;">Soduto</h1>
+  <img src="AssetIcon.png" alt="Soduto for Android logo" width="200"/>
+  <h1 style="font-weight: 700; font-size: 4em; margin: 0; padding-top: 0;">Soduto for Android</h1>
+  <p><b>Tuned for <a href="https://github.com/sannidhyaroy/Soduto">Soduto</a>. Fluent in KDE Connect.</b></p>
   <div style="margin-bottom: 1em">
-  <a href="https://github.com/sannidhyaroy/soduto-android/blob/main/LICENSE"><img src="https://img.shields.io/github/license/sannidhyaroy/soduto-android.svg?color=B0BB88&style=flat-square" alt="GNU Licensed"></a>
-  <a href="https://github.com/sannidhyaroy/soduto-android/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/sannidhyaroy/soduto-android?color=B0BB88&style=flat-square"></a>
-  <a href="https://github.com/sannidhyaroy/soduto-android/commits/main"><img src="https://img.shields.io/github/last-commit/sannidhyaroy/soduto-android/main?color=B0BB88&style=flat-square" alt="Last Commit"></a>
-  <a href="https://github.com/sannidhyaroy/soduto-android/releases/latest"><img alt="GitHub Release Date" src="https://img.shields.io/github/release-date/sannidhyaroy/soduto-android?color=B0BB88&style=flat-square"></a>
-  <a href="https://github.com/sannidhyaroy/soduto-android/releases"><img alt="GitHub Release Downloads" src="https://img.shields.io/github/downloads/sannidhyaroy/soduto-android/total?color=B0BB88&style=flat-square"></a>
+  <a href="https://github.com/sannidhyaroy/soduto-android/blob/main/COPYING"><img alt="GPL Licensed" src="https://img.shields.io/github/license/sannidhyaroy/soduto-android?style=flat-square&logo=spdx&logoColor=white&color=B0BB88"></a>
+  <a href="https://github.com/sannidhyaroy/soduto-android/commits/main"><img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/sannidhyaroy/soduto-android?style=flat-square&logo=sourcetree&logoColor=white&color=B0BB88"></a>
+  <a href="https://github.com/sannidhyaroy/soduto-android/releases/latest"><img alt="GitHub Release Date" src="https://img.shields.io/github/release-date/sannidhyaroy/soduto-android?style=flat-square&logo=docsdotrs&logoColor=white&color=B0BB88"></a>
+  <a href="https://github.com/sannidhyaroy/soduto-android/releases"><img alt="GitHub Release Downloads" src="https://img.shields.io/github/downloads/sannidhyaroy/soduto-android/total?style=flat-square&logo=icloud&logoColor=white&color=B0BB88"></a>
+  <a href="https://discord.gg/CEWxVVNHAe"><img alt="Soduto Labs Discord Server" src="https://img.shields.io/discord/1475760167197868123?style=flat-square&logo=discord&logoColor=white&label=Soduto%20Labs&color=B0BB88"></a>
   </div>
-  <p>
-  Soduto is a KDE Connect compatible application. It allows better integration between your phones, desktops and tablets. This is a downstream of KDE Connect (Android). For more information take a look at <a href="https://invent.kde.org/network/kdeconnect-android">kdeconnect-android</a>.
-  </p>
 </div>
 
 ---
 ## **Navigation**
 - [Installation](#installation)
 - [Features](#features)
+  - [Protocol Coverage](#protocol-coverage)
+  - [Quality of Life](#quality-of-life)
+  - [Beyond the Protocol](#beyond-the-protocol)
 - [Verifying Downloads](#verifying-downloads)
   - [Signing Identity](#-signing-identity)
   - [Verification Steps](#verification-steps)
@@ -30,74 +31,133 @@
   - [Sensitive Notification Content (Android 15+)](#sensitive-notification-content-android-15-1)
 - [Documentation & Resources](#documentation--resources)
 - [Get in touch](#get-in-touch)
+- [Star History](#star-history)
+- [FAQ](#faq)
 - [License](#license)
 ---
 
 ## Installation
 
-You can install this app from the [Play Store](https://play.google.com/store/apps/details?id=com.thenoton.soduto) as well as [F-Droid](https://f-droid.org/repository/browse/?fdid=com.thenoton.soduto). Note you will also need to install the [Soduto (macOS) app](https://github.com/sannidhyaroy/Soduto) or any other KDE Connect client for it to work.
+> [!IMPORTANT]
+> Soduto for Android requires **Android 6.0 or later**.
+
+<p align="center"><a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.thenoton.soduto%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsannidhyaroy%2Fsoduto-android%22%2C%22author%22%3A%22sannidhyaroy%22%2C%22name%22%3A%22Soduto%22%7D"><img src="https://github.com/user-attachments/assets/f887cd99-3fe9-4050-9c7d-ad1da800d211" alt="Get it on Obtainium" width="220"></a></p>
+
+To install Soduto for Android, head to the [Releases Page](https://github.com/sannidhyaroy/soduto-android/releases/latest) and download the latest [`.apk`](https://github.com/sannidhyaroy/soduto-android/releases/latest/download/Soduto.apk) file. As an optional step, you may head over to the [Verifying Downloads](#verifying-downloads) section if you wish to verify its signature. If you do, it's best done before your first install, since Android trusts that key for every update after. Open it on your phone, and Android may ask you to allow installing apps from your browser or file manager first. Since it doesn't come from Google Play, Play Protect may then show **App scan recommended**. Pick any one of these to continue:
+- Tap `Scan app` to let Google check it first, then install.
+- Tap `More details`, then `Install without scanning`.
+
+Then open Soduto and pair it with [Soduto for Mac](https://github.com/sannidhyaroy/Soduto) or any other KDE Connect compatible app on your desktop.
+
+> [!TIP]
+> **Coming from KDE Connect? 👋**
+>
+> Soduto installs next to it instead of replacing it, so pair your devices with Soduto once, fresh. If both run at the same time, your other devices see your phone twice, so keep just one of them on.
+
+<details><summary>🔧 <b>Setting it up</b> (click to expand)</summary>
+
+A few features need a permission, and each lives in a different place:
+- **Device Admin** (to lock your phone from your desktop) shows up on your device's page in Soduto, with the other missing permissions, as *Enable Device Admin*
+- **Persistent Background Access** (to stay connected while your phone sleeps) is in Soduto's **Settings**
+- **Full-screen alerts** for Find My Phone (Android 14 and later) are in the **Find My Phone** plugin's settings, as *Show ring screen over lock screen*
+
+Want to control an extra volume your phone maker added, like Bixby's on Samsung phones? Android only knows it by a number, so open the **Device Volume Provider** plugin's settings, find it under *Additional Streams*, and give it a name.
+
+</details>
+
+The only source for builds is the [Releases Page](https://github.com/sannidhyaroy/soduto-android/releases/latest) of this repository, and [Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.thenoton.soduto%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsannidhyaroy%2Fsoduto-android%22%2C%22author%22%3A%22sannidhyaroy%22%2C%22name%22%3A%22Soduto%22%7D) can keep it updated for you.
 
 ---
 
 ## Features
 
-Soduto (Android) implements the following KDE Connect plugin features (compatible with any KDE Connect device):
+### Protocol Coverage
 
-### Notifications
+Soduto for Android implements the following KDE Connect plugin features, compatible with any device running a KDE Connect compatible app.
+
+#### Notifications
 - [x] Receive: Mirror remote device notifications on android
 - [x] Send: Send android notifications to remote devices
 
-### Clipboard
+#### Clipboard
 - [x] Receive: Receive clipboard content from remote devices
 - [x] Send: Send android clipboard content to remote devices (needs manual action)
 
-### File Sharing
+#### File Sharing
 - [x] Receive: Receive shared files, links, and text from remote devices
 - [x] Send: Share files, links, and text to remote devices
-- [ ] Browse storage: Access remote device filesystem via SFTP
+- [x] Browse storage: Let remote devices browse android storage via SFTP
 
-### Battery Status
+#### SMS
+- [x] Send: Read and send SMS and MMS conversations from remote devices
+
+#### Battery Status
 - [x] Receive: View remote device battery level and charging status
 - [x] Send: Send android battery status to remote devices
 
-### Media Control (MPRIS)
+#### Media Control (MPRIS)
 - [x] Receive: Control remote device music/video playback
-- [x] Send: Control android music/video playback from remote devices
+- [x] Send: Control android music/video playback from remote devices, including seek and volume
 
-### System Volume
+#### System Volume
 - [x] Receive: View and Control audio streams on remote device from android
-- [ ] Send: View and Control audio streams on android from remote device
+- [x] Send: View and Control audio streams on android from remote device
 
-### Telephony
+#### Lock
+- [x] Receive: Lock android from remote devices (needs Device Admin)
+- [x] Send: View and change the lock state of remote devices
+
+#### Telephony
 - [x] Send: View incoming call and SMS notifications on android from remote devices
 
-### Remote Input
+#### Remote Input
 - [x] Receive: Use remote device as keyboard and touchpad for android
 - [x] Send: Use android to control remote device input
 
-### Ping
+#### Ping
 - [x] Receive: Receive ping messages from remote devices
 - [x] Send: Send ping messages to remote devices
 
-### Run Commands
+#### Run Commands
 - [x] Receive: Execute android commands from remote devices
 - [x] Send: Execute predefined commands on remote devices
 
-### Find My Device
-- [x] Receive: Make android play an alarm sound to locate it
+#### Find My Device
+- [x] Receive: Make android ring right away, even with the screen off, to locate it. Silence it with the power button, or it stops by itself after 5 minutes, and on Android 14 and later it can show a full-screen alert over the lock screen
 - [x] Send: Make remote device play an alarm sound to locate it
 
-### Connectivity Report
+#### Connectivity Report
 - [x] Send: Monitor android's network connectivity status on remote device
 
-### Presentation Remote
+#### Presentation Remote
 - [x] Send: Use android as presentation remote for remote device
 
-### Contacts
+#### Contacts
 - [x] Send: Synchronize contacts between android and remote devices
 
-### Digitizer
+#### Digitizer
 - [x] Send: Use android as pressure-sensitive drawing tablets to draw on remote device
+
+### Quality of Life
+
+These work with any KDE Connect compatible app, with nothing extra needed on the other side.
+
+- [x] Colourful Notification Icons: Send each app's colourful icon, or the contact photo or album art, instead of a plain white silhouette, with settings to choose which icon is sent
+- [x] Messages While Asleep: Load conversations even while the phone is asleep, instead of stalling until it's woken
+- [x] Persistent Background Access: Stay connected while the phone sleeps, by exempting Soduto from battery optimisation
+- [x] Stream Names: Name or hide the volume streams your phone maker adds, like Bixby on Samsung phones
+
+### Beyond the Protocol
+
+These use Soduto's [protocol extensions](protocol-extensions.md). [Soduto for Mac](https://github.com/sannidhyaroy/Soduto) speaks them, and any KDE Connect compatible app can adopt them.
+
+- [x] Identity: Tell the other side which app, version, platform and OS version it is, and read the same back
+- [x] SMS Pagination: Load long conversation lists a page at a time, newest first
+- [x] Media Loop & Shuffle: Loop and shuffle android players from remote devices
+- [x] Lock Capabilities: Tell remote devices whether android can be locked, so they only offer what works
+- [x] Remote Input Actions: Long press, and the volume and power buttons, from remote devices
+- [x] Remote Keyboard Shift: Type shifted keys sent as a separate modifier
+- [x] Webcam (experimental): Stream android's camera and microphone to remote devices
 
 For the complete list of KDE Connect features and documentation, visit the [official KDE Connect Wiki](https://userbase.kde.org/KDEConnect).
 
@@ -107,87 +167,76 @@ For the complete list of KDE Connect features and documentation, visit the [offi
 All releases published in this repository are cryptographically signed.
 This allows you to verify that a downloaded release was published by the Soduto project and was not modified after publication.
 
-This step is **optional** and intended for users who want additional security guarantees.
+This step is **optional** and intended for users who want additional security guarantees. If you verify, the time to do it is **before your first install**.
 
 - The signing key is **not stored in this repository**.
-- The canonical source of truth for the signing key is the project domain.
-- The same key is discoverable automatically via standard OpenPGP mechanisms.
-- The APK itself is not signed with GPG. Instead, the checksum file is signed to verify authenticity and integrity.
-- Play Store/F-Droid handles update security separately.
+- The APK itself is signed with the Soduto release key, using Android's APK signature schemes, so the signature covers the whole file.
+- Android remembers that key from your first install and only accepts updates signed with the same key, so checking it once, on your first install, is enough.
+- Updates through Obtainium are checked by Android the same way.
 - Most users do not need to perform these steps, unless they wish to manually verify downloads.
 
 
 ### 🔑 Signing Identity
-**Signed by**: _Soduto Releases (Soduto Release Signing Key)_ _`releases@soduto.thenoton.com`_
+**Signed by**: _Soduto Releases (Soduto for Android)_ _`CN=Soduto Releases, OU=Soduto for Android, O=Soduto`_
 
-**Key fingerprint:** _`4951 D786 1266 F77E A86D  2B3C D952 D26C 5D6D 9D22`_
+**Certificate fingerprint (SHA-256):** _`62:4B:A5:AC:BB:5F:62:37:7D:8E:AD:4F:BE:3D:CC:C2:79:E5:49:C8:82:01:FB:55:F6:F9:1B:21:4E:91:98:4B`_
 
-You can use the fingerprint above to manually verify that you have obtained the correct public key.
+You can use the fingerprint above to manually verify that a downloaded APK was signed with the Soduto release key.
 
 ### Verification steps:
-- The easiest way is to let GPG locate the key automatically.
+- The easiest way is on your phone, with [AppVerifier](https://github.com/soupslurpr/AppVerifier). Check the installed Soduto, and compare its fingerprint with the one above.
+- On a computer, download the [`.apk`](https://github.com/sannidhyaroy/soduto-android/releases/latest/download/Soduto.apk) file, open the directory where you downloaded it, and run the following command with the Android SDK's build tools:
   ```bash
-  gpg --locate-keys releases@soduto.thenoton.com
+  apksigner verify --print-certs Soduto.apk  # Enter correct path to the .apk file
   ```
 
   <details><summary>Not Working? 🥲</summary>
 
-  #### Try any of the following methods:
+  #### Don't have the Android SDK?
 
-  - Force **Web Key Directory (WKD)** (recommended):
+  - Java's `keytool` can read the certificate too, and prints the fingerprint in the same format as above:
     ```bash
-    gpg --locate-keys --auto-key-locate wkd releases@soduto.thenoton.com
-    ```
-  - Force a **public keyserver lookup** (email-verified at [keys.openpgp.org](https://keys.openpgp.org)):
-    ```bash
-    gpg --locate-keys --keyserver hkps://keys.openpgp.org releases@soduto.thenoton.com
-    ```
-  - Final fallback - manual import:
-    ```bash
-    curl -o soduto-release-signing-key.asc https://raw.githubusercontent.com/sannidhyaroy/soduto-releases/refs/heads/main/.well-known/openpgpkey/hu/i4cdqgcarfjdjnba6y4jnf498asg8c6p
-    gpg --import soduto-release-signing-key.asc
+    keytool -printcert -jarfile Soduto.apk  # Enter correct path to the .apk file
     ```
 
   </details>
-- Download the [`.apk`](https://github.com/sannidhyaroy/Soduto/releases/latest/download/Soduto.apk) file, the [`.apk.sha256`](https://github.com/sannidhyaroy/Soduto/releases/latest/download/Soduto.apk.sha256) file and the [`.apk.sha256.asc`](https://github.com/sannidhyaroy/Soduto/releases/latest/download/Soduto.apk.sha256.asc) file.
-- Open the directory where you downloaded the `.apk` file, and run the following commands:
-  ```bash
-  gpg --verify Soduto.apk.sha256.asc  # Enter correct path to the .apk.sha256.asc file
-  shasum -a 256 -c Soduto.apk.sha256  # Enter correct path to the .apk.sha256 file
-  ```
+
   Expected output includes:
   ```
-  Good signature from "Soduto Releases <releases@soduto.thenoton.com>"
+  certificate SHA-256 digest: 624ba5acbb5f62377d8ead4fbe3dccc279e549c88201fb55f6f91b214e91984b
   ```
   This confirms that:
-  - The checksum file (`.apk.sha256`) was signed by the Soduto Release Signing Key.
-  - The downloaded `.apk` matches the published SHA-256 checksum.
+  - The `.apk` was signed by the Soduto release key.
+  - The `.apk` hasn't been modified since it was signed.
+
+> [!NOTE]
+> `apksigner` also prints a long list of `WARNING` lines about files in `META-INF/` not being protected. That's normal for Android apps. The warnings come from the older v1 signature scheme, while the v2 signature covers the whole file, those entries included.
 
 ---
 
 ## Limitations
 
 #### Clipboard Sync (Android 10+)
-Google introduced privacy restrictions on Android 10 and higher that prevent apps from accessing clipboard data unless the app is the default input method editor (IME) or is currently in focus. This affects seamless clipboard sync between Soduto (Android) and remote devices. Your clipboard will automatically sync to your other devices when you copy something on desktop platforms, however you will have to manually tap on `Send Clipboard` in Soduto (Android) app every time you want to sync your Android's clipboard to remote devices ([see the workaround](#clipboard-sync-android-10-1)).
+Google introduced privacy restrictions on Android 10 and higher that prevent apps from accessing clipboard data unless the app is the default input method editor (IME) or is currently in focus. This affects seamless clipboard sync between Soduto for Android and remote devices. Your clipboard will automatically sync to your other devices when you copy something on desktop platforms, however you will have to manually tap on `Send Clipboard` in Soduto for Android every time you want to sync your Android's clipboard to remote devices ([see the workaround](#clipboard-sync-android-10-1)).
 
 #### Storage Access (Android 11+)
-On Android 11 and higher, you may not be able to add the root location of your Internal Storage or your Download folder to Soduto's (Android) `Filesystem expose` locations due to Google's privacy changes ([see the workaround](#storage-access-android-11-1)).
+On Android 11 and higher, you may not be able to add the root location of your Internal Storage or your Download folder to Soduto for Android's `Filesystem expose` locations due to Google's privacy changes ([see the workaround](#storage-access-android-11-1)).
 
 #### Sensitive Notification Content (Android 15+)
-On Android 15 and higher, the system hides sensitive notification content (such as passwords, OTPs, and other sensitive information) from applications by default. This means remote devices will display "Sensitive notification content hidden" instead of the actual content. This restriction also affects automatic OTP copying in Soduto (macOS). Soduto (Android) will not receive sensitive notifications unless you explicitly grant the `RECEIVE_SENSITIVE_NOTIFICATIONS` permission ([see the workaround](#sensitive-notification-content-android-15-1)).
+On Android 15 and higher, the system hides sensitive notification content (such as passwords, OTPs, and other sensitive information) from applications by default. This means remote devices will display "Sensitive notification content hidden" instead of the actual content. This restriction also affects automatic OTP copying in [Soduto for Mac](https://github.com/sannidhyaroy/Soduto). Soduto for Android will not receive sensitive notifications unless you explicitly grant the `RECEIVE_SENSITIVE_NOTIFICATIONS` permission ([see the workaround](#sensitive-notification-content-android-15-1)).
 
 ---
 
 ## Workarounds
 
 #### Clipboard Sync (Android 10+)
-If you have `Riru` or `Zygisk`, you can bypass the clipboard restriction on Android 10 or higher by using [Kr328's Clipboard Whitelist](https://github.com/Kr328/Riru-ClipboardWhitelist) module and then tick `KDE Connect`/`Zorin Connect` from the `Clipboard Whitelist` app. If you're on Android 13 and the module isn't working for you, try [Xposed Clipboard Whitelist](https://github.com/GamerGirlandCo/xposed-clipboard-whitelist) (remember to select `System Framework` for the module scope). You need to have `Xposed Framework` for the `Xposed Clipboard Whitelist` module to work.
+If you have `Riru` or `Zygisk`, you can bypass the clipboard restriction on Android 10 or higher by using [Kr328's Clipboard Whitelist](https://github.com/Kr328/Riru-ClipboardWhitelist) module and then tick `Soduto` from the `Clipboard Whitelist` app. If you're on Android 13 and the module isn't working for you, try [Xposed Clipboard Whitelist](https://github.com/GamerGirlandCo/xposed-clipboard-whitelist) (remember to select `System Framework` for the module scope). You need to have `Xposed Framework` for the `Xposed Clipboard Whitelist` module to work.
 
 #### Storage Access (Android 11+)
 [NoStorageRestrict](https://github.com/Xposed-Modules-Repo/com.github.dan.nostoragerestrict) is an `Xposed Module` that removes the restriction when selecting folders(like Internal Storage, Android, Download, data, obb) through file manager on Android 11 and higher. There is a [Magisk module](https://github.com/DanGLES3/NoStorageRestrict) for this as well but I haven't tested the Magisk Module version yet, so use it at your own risk ⚠️.
 
 #### Sensitive Notification Content (Android 15+)
-The recommended approach is to grant Soduto (Android) the `RECEIVE_SENSITIVE_NOTIFICATIONS` permission using ADB (Android Debug Bridge). This will allow sensitive notifications to be delivered normally and enable automatic OTP copying.
+The recommended approach is to grant Soduto for Android the `RECEIVE_SENSITIVE_NOTIFICATIONS` permission using ADB (Android Debug Bridge). This will allow sensitive notifications to be delivered normally and enable automatic OTP copying.
 
 - **Set up ADB**: Follow the [official Android ADB setup guide](https://developer.android.com/tools/adb).
 
@@ -216,17 +265,93 @@ After completing these steps, sensitive notifications (including OTPs) will be d
 
 For comprehensive information about KDE Connect features, limitations, configuration, and troubleshooting across all platforms, visit the [official KDE Connect Wiki](https://userbase.kde.org/KDEConnect). While the wiki primarily focuses on Linux environments, a lot of the information will still be useful for macOS and Android.
 
+For the protocol itself, see the KDE Connect [protocol reference](protocol.md) and Soduto's [protocol extensions](protocol-extensions.md).
+
 ---
 
 ## Get in touch
-To ask a question, offer suggestions or share an idea, please use the [discussions tab](https://github.com/sannidhyaroy/soduto-android/discussions) of this repository.
+To ask a question, offer suggestions or share an idea, come hang out at [Soduto Labs](https://discord.gg/CEWxVVNHAe), the Discord server for both Soduto apps.
 
-If you spot any bugs or vulnerabilities, please [create an issue](https://github.com/sannidhyaroy/soduto-android/issues/). It's always a good idea to make sure there aren't any similar issues open, before creating a new one!
+If you spot any bugs, please [create an issue](https://github.com/sannidhyaroy/soduto-android/issues/). It's always a good idea to make sure there aren't any similar issues open, before creating a new one! For security vulnerabilities, please [report them privately](https://github.com/sannidhyaroy/soduto-android/security/advisories/new) instead.
 
-Please know that all translations for Soduto (Android) is from KDE Connect (Android) upstream that are handled by the [localization team](https://l10n.kde.org/). If you would like to submit a translation, that should be done by working with the proper team for that language.
+Soduto for Android is translated into German, French, Japanese, Korean, Russian and Chinese (Simplified), and shows English in other languages. The translations were machine-assisted, so if you're a native speaker and something reads off, please [open an issue](https://github.com/sannidhyaroy/soduto-android/issues/). KDE Connect's own translations are handled by its [localization team](https://l10n.kde.org/).
+
+---
+
+### Contributors
+
+Soduto for Android exists thanks to [everyone who built KDE Connect Android](https://invent.kde.org/network/kdeconnect-android/-/graphs/master), and [everyone who has contributed since](https://github.com/sannidhyaroy/soduto-android/graphs/contributors).
+
+<a href="https://github.com/sannidhyaroy/soduto-android/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=sannidhyaroy/soduto-android" />
+</a>
+
+---
+
+## Star History
+
+<a href="https://www.star-history.com/?repos=sannidhyaroy%2Fsoduto-android&type=date&legend=bottom-right">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=sannidhyaroy/soduto-android&type=date&theme=dark&legend=bottom-right" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=sannidhyaroy/soduto-android&type=date&legend=bottom-right" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=sannidhyaroy/soduto-android&type=date&legend=bottom-right" />
+ </picture>
+</a>
+
+---
+
+## FAQ
+
+<details><summary><b>Is Soduto for Android a fork of KDE Connect?</b></summary>
+
+Yes. It's built on [KDE Connect Android](https://invent.kde.org/network/kdeconnect-android) and stays close to it on purpose. Every change is kept small and apart from KDE's code, so it can keep following KDE instead of drifting away. Thank you to everyone at KDE who built what it stands on. 💕
+
+</details>
+
+<details><summary><b>Why does it exist?</b></summary>
+
+While building [Soduto for Mac](https://github.com/sannidhyaroy/Soduto), I kept running into the same wall. The KDE Connect protocol often left it guessing. Which app is on the other side, and what can it do? Can this phone be locked, or unlocked? Did the phone just send its last page of conversations, or only fewer than asked for? Guessing means timeouts and heuristics, and features that quietly misbehave when a guess is wrong. Some of that can only be answered from the phone's side, so Soduto for Android is where it happens.
+
+Owning both ends allows a closer experience, but never a walled garden. Wherever possible, changes help every KDE Connect compatible app, like colourful notification icons, a Find My Phone that rings right away, or texts that load while the phone sleeps. Where the protocol needed something new, it was extended in the open. Every extension is [documented](protocol-extensions.md) and optional, and nothing ever waits for one. With any KDE Connect compatible app, Soduto sticks to plain KDE Connect and covers what the protocol doesn't say with heuristics. When the other side shows it speaks an extension, through the identity it announces or the fields it sends, Soduto stops inferring and simply asks, and the extras switch on. Any KDE Connect compatible app, KDE Connect itself included, is free to adopt them or borrow the ideas.
+
+</details>
+
+<details><summary><b>Do I need Soduto for Mac?</b></summary>
+
+No. Soduto for Android is a KDE Connect app at heart, so it works with any KDE Connect compatible app on your desktop. Features listed under [Beyond the Protocol](#beyond-the-protocol) need a desktop that speaks Soduto's extensions, and so far that's [Soduto for Mac](https://github.com/sannidhyaroy/Soduto).
+
+That said, it's tuned for [Soduto for Mac](https://github.com/sannidhyaroy/Soduto), and that's what drives its development. Improvements that help everyone are always the goal, but when priorities compete, [Soduto for Mac](https://github.com/sannidhyaroy/Soduto)'s needs usually come first.
+
+</details>
+
+<details><summary><b>Can I keep KDE Connect installed?</b></summary>
+
+Yes, they install side by side. Just keep only one of them on, or your other devices see your phone twice.
+
+</details>
+
+<details><summary><b>Is this app safe? Why does Play Protect warn about it?</b></summary>
+
+It's a fair question, and one every open-source app gets asked. A common answer is "the code is public, so check it yourself." I used to answer that way too, but I don't think it's honest anymore. Hardly anyone reads a codebase before installing an app, not everyone can, and pointing at the source quietly hands the responsibility back to you. There's a reason independent auditors exist.
+
+So here's my honest answer. "You're taking my word for it." Soduto for Android hasn't had an independent audit, and I won't pretend that being open source is the same as being checked.
+
+What I can offer is transparency. Every change is public, so the choice to audit it is yours, whether you read it yourself, ask someone you trust, or have an AI assistant walk you through the code. An AI review won't replace a real audit and can miss things, but it's a genuine start. Every release is signed with one key you can [check](#verifying-downloads), and security issues can be [reported privately](https://github.com/sannidhyaroy/soduto-android/security/advisories/new) and are fixed before they're made public.
+
+Play Protect warns about any app it hasn't seen before, which is how it treats apps installed from outside Google Play.
+
+</details>
+
+<details><summary><b>Why is this not on Google Play or F-Droid?</b></summary>
+
+I planned to put it on both, but I couldn't make it happen yet, and I'd rather not promise anything before it does. F-Droid or [IzzyOnDroid](https://apt.izzysoft.de/fdroid/) are what I'd try first. Google Play is another story. I haven't ruled it out, but like many FOSS developers, I'm uneasy with Google's plan to make every Android developer register with it, with a fee and a government ID, before their apps can be installed anywhere, even outside its store. [Keep Android Open](https://keepandroidopen.org), a campaign KDE also supports, explains why that matters.
+
+Until then, Soduto for Android is released here, on this repository's [Releases Page](https://github.com/sannidhyaroy/soduto-android/releases/latest), and [Obtainium](https://github.com/ImranR98/Obtainium) can keep it updated for you.
+
+</details>
 
 ---
 
 ## License
 
-Soduto is licensed under the [GNU General Public License v3.0](https://github.com/sannidhyaroy/soduto/blob/main/COPYING).
+Soduto is licensed under the [GNU General Public License v3.0](https://github.com/sannidhyaroy/soduto-android/blob/main/COPYING).
