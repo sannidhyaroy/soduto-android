@@ -21,6 +21,10 @@
 - [Verifying Downloads](#verifying-downloads)
   - [Signing Identity](#-signing-identity)
   - [Verification Steps](#verification-steps)
+- [Play Protect and Payment Apps](#play-protect-and-payment-apps)
+  - [1. Play Protect calls it harmful](#1-play-protect-calls-it-harmful)
+  - [2. Payment apps refuse to pay](#2-payment-apps-refuse-to-pay)
+  - [Seen Something?](#-seen-something-please-tell-me)
 - [Limitations](#limitations)
   - [Clipboard Sync (Android 10+)](#clipboard-sync-android-10)
   - [Storage Access (Android 11+)](#storage-access-android-11)
@@ -41,11 +45,13 @@
 > [!IMPORTANT]
 > Soduto for Android requires **Android 6.0 or later**.
 
-<p align="center"><a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.thenoton.soduto%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsannidhyaroy%2Fsoduto-android%22%2C%22author%22%3A%22sannidhyaroy%22%2C%22name%22%3A%22Soduto%22%7D"><img src="https://github.com/user-attachments/assets/f887cd99-3fe9-4050-9c7d-ad1da800d211" alt="Get it on Obtainium" width="220"></a></p>
+<p align="center"><a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.thenoton.soduto%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsannidhyaroy%2Fsoduto-android%22%2C%22author%22%3A%22sannidhyaroy%22%2C%22name%22%3A%22Soduto%22%7D"><img src=".github/assets/obtainium-badge.png" alt="Get it on Obtainium" width="220"></a></p>
 
-To install Soduto for Android, head to the [Releases Page](https://github.com/sannidhyaroy/soduto-android/releases/latest) and download the latest [`.apk`](https://github.com/sannidhyaroy/soduto-android/releases/latest/download/Soduto.apk) file. As an optional step, you may head over to the [Verifying Downloads](#verifying-downloads) section if you wish to verify its signature. If you do, it's best done before your first install, since Android trusts that key for every update after. Open it on your phone, and Android may ask you to allow installing apps from your browser or file manager first. Since it doesn't come from Google Play, Play Protect may then show **App scan recommended**. Pick any one of these to continue:
+To install Soduto for Android, set it up in [one tap with Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.thenoton.soduto%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fsannidhyaroy%2Fsoduto-android%22%2C%22author%22%3A%22sannidhyaroy%22%2C%22name%22%3A%22Soduto%22%7D), which also keeps it updated, or head to the [Releases Page](https://github.com/sannidhyaroy/soduto-android/releases/latest) and download the latest [`.apk`](https://github.com/sannidhyaroy/soduto-android/releases/latest/download/Soduto.apk) file. As an optional step, you may head over to the [Verifying Downloads](#verifying-downloads) section if you wish to verify its signature. If you do, it's best done before your first install, since Android trusts that key for every update after. Open it on your phone, and Android may ask you to allow installing apps from your browser or file manager first. Since it doesn't come from Google Play, Play Protect may then show **App scan recommended**. Pick any one of these to continue:
 - Tap `Scan app` to let Google check it first, then install.
 - Tap `More details`, then `Install without scanning`.
+
+If the scan answers **Harmful app blocked**, read [Play Protect and Payment Apps](#play-protect-and-payment-apps) before you decide. `Install anyway` installs it.
 
 Then open Soduto and pair it with [Soduto for Mac](https://github.com/sannidhyaroy/Soduto) or any other KDE Connect compatible app on your desktop.
 
@@ -198,6 +204,7 @@ You can use the fingerprint above to manually verify that a downloaded APK was s
     ```bash
     keytool -printcert -jarfile Soduto.apk  # Enter correct path to the .apk file
     ```
+  - `keytool` only reads the certificate. Unlike `apksigner` or AppVerifier, it doesn't check that the signature is valid, so it can't tell you whether the file was modified.
 
   </details>
 
@@ -211,6 +218,80 @@ You can use the fingerprint above to manually verify that a downloaded APK was s
 
 > [!NOTE]
 > `apksigner` also prints a long list of `WARNING` lines about files in `META-INF/` not being protected. That's normal for Android apps. The warnings come from the older v1 signature scheme, while the v2 signature covers the whole file, those entries included.
+
+---
+
+## Play Protect and Payment Apps
+
+Two Google systems treat Soduto for Android with suspicion:
+
+1. **Play Protect** may call it harmful when you install it.
+2. **Payment apps** may refuse to pay while its remote control is on.
+
+As far as I can tell, neither is caused by something Soduto does wrong. But both are about trust, so here is everything I know, including what I don't.
+
+#### 1. Play Protect calls it harmful
+
+If you tap `Scan app` while installing, Play Protect may answer **"Harmful app blocked: This app may be harmful"** and offer `Install anyway` or `OK`.
+
+- **Google doesn't say why.** Play Protect gives developers no reason, so what follows is my best reading, not a confirmed cause.
+- **Automated scans judge permissions, not what an app does with them.** To do its job, Soduto for Android needs many of the permissions that spyware abuses. It's KDE Connect plus extensions, so it asks for what KDE Connect asks for: reading and sending SMS, your call log, contacts, notifications, all files, location, and an accessibility service for remote control. Soduto adds three of its own:
+  - Device Admin, limited to locking the screen; [`force-lock`](https://github.com/sannidhyaroy/soduto-android/blob/main/src/main/res/xml/device_admin.xml) is its only policy;
+  - camera and microphone access in the background, used only while the Webcam stream runs;
+  - a request to be exempt from battery optimisation, so it stays connected.
+- **The signing key is new.** Releases are signed with a key made for the first public release, so Google has little history for it.
+- **A second opinion:** each release's notes link a VirusTotal scan of its APK. A clean scan means it matches no known malware. It doesn't prove the app is safe.
+
+<details><summary>🔬 <b>What the sensitive permissions are for</b> (click to expand)</summary>
+
+Malware scanners list these as risky behaviours. Each one is a feature:
+
+- **Sends SMS, reads contacts and the call log:** texting from your desktop, and showing who's calling.
+- **Checks location:** Android only reveals Wi-Fi network names to apps with location permission, and *Trusted networks* needs those names. Nothing else uses it.
+- **Records audio:** the Webcam stream's microphone, only while it runs.
+- **Reads the clipboard and device logs:** clipboard sync. Since Android 10, apps can't see clipboard changes in the background, so KDE Connect watches the system log for them. That only works if you grant log access over ADB yourself ([see Clipboard Sync](#clipboard-sync-android-10)).
+- **Lists installed apps:** the notification filter, where you choose which apps' notifications reach your desktop.
+- **Talks over encrypted connections:** TLS to your paired devices.
+
+Soduto itself goes online in exactly two cases:
+- **First launch:** it downloads Google's public list of phone models from `storage.googleapis.com`, once, to name your phone, as KDE Connect does.
+- **Album art:** it downloads cover images from links the music player on your desktop shares.
+
+</details>
+
+**What you can do:** Before you tap `Install anyway`, check the signing fingerprint ([Verifying Downloads](#verifying-downloads)). That proves the APK is the one I signed, not that it's harmless; for that, you're taking my word for it or reading the code. Not installing is a perfectly reasonable choice too.
+
+#### 2. Payment apps refuse to pay
+
+Google Pay blocks payments while Soduto's remote control is on. It shows **"Payments blocked for safety. No money was debited."** only at the very end, after you've entered your PIN.
+
+- **Why:** Google Play gives apps a check called [app access risk](https://developer.android.com/google/play/integrity/app-access-risk). An app can ask whether anything that could control the phone is running, and whether it came from Google Play or the phone's maker (`KNOWN_CONTROLLING`) or from anywhere else (`UNKNOWN_CONTROLLING`). Soduto's remote control is an accessibility service, which is exactly what "could control the phone" means, so installed from GitHub or Obtainium it always counts as unknown. Google Pay refuses to pay when it sees one.
+- **It depends on where the app came from, not on what it does.** I tested both on the same phone: KDE Connect from Google Play isn't blocked, and Soduto is, even though KDE Connect's current accessibility service can do more than Soduto's (it also takes keyboard input and watches window changes).
+- **The check is reasonable.** Scammers do talk people into installing remote-control apps and then pay from their phones. Soduto's remote control only acts on commands from desktops you've paired, but Google Pay can't know that. Anyone in control of one of your paired desktops could tap around your phone while remote control is on.
+- **Who's affected:** I've seen it with Google Pay in India. Any app can use the same check, so other payment and banking apps may do the same, and the behaviour may differ by region and app version.
+
+<details><summary>🔍 <b>What the remote control can and can't do</b> (click to expand)</summary>
+
+Its [accessibility settings](https://github.com/sannidhyaroy/soduto-android/blob/main/src/main/res/xml/mouse_receiver_service.xml) are unchanged from KDE Connect Android 1.35.5, which Soduto for Android is built on. [The code](https://github.com/sannidhyaroy/soduto-android/blob/main/src/main/java/org/kde/kdeconnect/plugins/mousereceiver/MouseReceiverService.java) acts only when a paired desktop sends a command, and does four things:
+
+- taps, long presses, swipes and drags at the pointer;
+- presses Back, Home and Recents, locks the screen, and changes media volume;
+- draws the pointer on screen;
+- when you scroll from your desktop, looks through the current screen's layout for something scrollable and scrolls it.
+
+It receives no accessibility events, so it doesn't follow what you open or type, and nothing it reads is sent anywhere. Typing from your desktop goes through Soduto's keyboard, a separate input method you switch to yourself. It's off until you turn it on in Android's settings.
+
+</details>
+
+**What you can do:** Keep remote control off unless you're using it. When a payment is blocked, tap *Accessibility* on Google Pay's screen, turn Soduto off, then go back and retry. If it's still blocked, restart your phone.
+
+#### 🙋 Seen something? Please tell me
+
+This section is only as honest as what I know, and I only know what happens on my own phone.
+
+- **Another app blocks or warns about Soduto**, or Play Protect tells you something different: [open an issue](https://github.com/sannidhyaroy/soduto-android/issues/new) or say it in [Soduto Labs](https://discord.gg/CEWxVVNHAe). Please include the app, its version, your country and a screenshot.
+- **You've found a security problem**, whether in the code, in how the app behaves, or something you're unsure about: [report it privately](https://github.com/sannidhyaroy/soduto-android/security/advisories/new) instead of opening a public issue, so it can be fixed before it's public.
+- **You'd like to check it yourself:** every claim above about the code links to it. Go ahead, and tell me if I got anything wrong.
 
 ---
 
@@ -338,13 +419,27 @@ So here's my honest answer. "You're taking my word for it." Soduto for Android h
 
 What I can offer is transparency. Every change is public, so the choice to audit it is yours, whether you read it yourself, ask someone you trust, or have an AI assistant walk you through the code. An AI review won't replace a real audit and can miss things, but it's a genuine start. Every release is signed with one key you can [check](#verifying-downloads), and security issues can be [reported privately](https://github.com/sannidhyaroy/soduto-android/security/advisories/new) and are fixed before they're made public.
 
-Play Protect warns about any app it hasn't seen before, which is how it treats apps installed from outside Google Play.
+Play Protect warns about any app it hasn't seen before, which is how it treats apps installed from outside Google Play. If its scan calls Soduto harmful, [Play Protect and Payment Apps](#play-protect-and-payment-apps) explains what I know about why.
+
+</details>
+
+<details><summary><b>Does Soduto send my data anywhere?</b></summary>
+
+Only to devices you've paired, directly over your local network and encrypted. To be found, it also announces your phone's name and type on the network, like any KDE Connect compatible app. There are no accounts, no servers and no analytics. The app itself goes online in exactly two cases: on first launch, it downloads Google's public list of phone models once, to name your phone, and it downloads album art from links your desktop's music player shares.
+
+</details>
+
+<details><summary><b>Why does my payment or banking app refuse to work?</b></summary>
+
+Because Soduto's remote control is on. Payment apps like Google Pay can refuse to pay while an app from outside Google Play could control your phone. Turn remote control off before paying. [Play Protect and Payment Apps](#play-protect-and-payment-apps) explains why.
 
 </details>
 
 <details><summary><b>Why is this not on Google Play or F-Droid?</b></summary>
 
 I planned to put it on both, but I couldn't make it happen yet, and I'd rather not promise anything before it does. F-Droid or [IzzyOnDroid](https://apt.izzysoft.de/fdroid/) are what I'd try first. Google Play is another story. I haven't ruled it out, but like many FOSS developers, I'm uneasy with Google's plan to make every Android developer register with it, with a fee and a government ID, before their apps can be installed anywhere, even outside its store. [Keep Android Open](https://keepandroidopen.org), a campaign KDE also supports, explains why that matters.
+
+There are practical hurdles too, and for a one-person hobby project they're real ones. A new developer account has to run a closed test with a group of testers for two weeks before it can publish anything, and finding those testers is a hurdle of its own. Almost every permission Soduto needs, from SMS to accessibility, also needs its own declaration and forms, often a demo video, and then a review, with days of waiting each round and another round whenever something is rejected. On top of that come a store listing with screenshots and graphics, a privacy policy, and forms on data safety and content rating. That's time I'd rather spend on Soduto itself. Being on Google Play would have one real benefit, though: [payment apps](#play-protect-and-payment-apps) don't object to remote control in apps installed from there.
 
 Until then, Soduto for Android is released here, on this repository's [Releases Page](https://github.com/sannidhyaroy/soduto-android/releases/latest), and [Obtainium](https://github.com/ImranR98/Obtainium) can keep it updated for you.
 
